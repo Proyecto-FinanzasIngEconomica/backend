@@ -26,6 +26,12 @@ import com.crediflow.store_credit_management.stores.service.StoreService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import com.crediflow.store_credit_management.credit.dto.PurchaseDtos.ClientPurchaseRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -42,7 +48,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Client Portal Controller
  * @summary
  * Lo que un cliente puede consultar de su propia cuenta: perfil, condición y
- * línea de crédito, compras, estados de cuenta y pagos. Es de solo lectura.
+ * línea de crédito, compras, estados de cuenta y pagos. También permite comprar con la línea propia.
  *
  * El storeId y el clientId salen SIEMPRE del token, nunca de la ruta. Para los
  * detalles por id se vuelve a comprobar que el recurso sea del cliente: otro
@@ -95,6 +101,15 @@ public class ClientPortalController {
     public CreditLineResource creditLine(@AuthenticationPrincipal Jwt jwt) {
         CurrentUser me = requireClient(jwt);
         return creditLineService.get(me.storeId(), me.clientId());
+    }
+
+    @PostMapping("/purchases")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Comprar con mi línea de crédito")
+    public PurchaseResource buy(@AuthenticationPrincipal Jwt jwt,
+                                @Valid @RequestBody ClientPurchaseRequest request) {
+        CurrentUser me = requireClient(jwt);
+        return PurchaseResource.from(purchaseService.register(me.storeId(), request.forClient(me.clientId())));
     }
 
     @GetMapping("/purchases")

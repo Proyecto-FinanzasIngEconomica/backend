@@ -370,7 +370,7 @@ Escenario típico — *un cliente se bloquea*:
 
 ## 10. Portal del cliente
 
-**Actor:** `CLIENT`. Todo bajo `/me/...`, solo lectura.
+**Actor:** `CLIENT`. Operaciones de la cuenta bajo `/me/...`.
 
 | Endpoint | Qué muestra |
 |---|---|
@@ -386,7 +386,7 @@ Reglas:
 - No hay `storeId` ni `clientId` en la ruta: salen del **token**. No existe ningún parámetro que permita ver a otro cliente.
 - Pedir el detalle de algo que es de **otro cliente de la misma tienda** responde 404, igual que si no existiera.
 - Un cliente **no puede** llamar a `/stores/...` (403); un administrador no puede llamar a `/me/...` (403).
-- El cliente no registra compras ni pagos: eso lo hace la tienda, que es quien cobra.
+- El cliente puede comprar con `POST /me/purchases` enviando modalidad, cuotas si corresponden y productos con sus cantidades. La tienda y el cliente se toman del token. Los pagos los registra la tienda.
 - Un cliente dado de baja ya no puede iniciar sesión nueva, pero su historial se conserva.
 
 ---

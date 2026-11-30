@@ -64,6 +64,16 @@ public final class PurchaseDtos {
     ) {
     }
 
+    public record ClientPurchaseRequest(
+            @NotNull PurchaseModality modality,
+            @Min(1) @Max(60) Integer installmentCount,
+            @NotEmpty @Size(max = 50) List<@NotNull @Valid PurchaseItemRequest> items
+    ) {
+        public CreatePurchaseRequest forClient(Long clientId) {
+            return new CreatePurchaseRequest(clientId, modality, installmentCount, null, items);
+        }
+    }
+
     public record PurchaseItemRequest(
             @NotNull Long productId,
 
