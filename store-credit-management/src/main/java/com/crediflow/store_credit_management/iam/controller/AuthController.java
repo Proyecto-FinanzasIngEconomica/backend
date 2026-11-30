@@ -45,15 +45,16 @@ public class AuthController {
                     + "tras 5 intentos fallidos seguidos. Usa el token en el botón Authorize de Swagger.")
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         AuthService.LoginResult result = authService.login(request.username(), request.password());
+        String storeName = authService.storeNameOf(result.account().getStoreId());
         return LoginResponse.from(
-                result.token().value(), result.token().expiresAt(), result.account(), result.clientId());
+                result.token().value(), result.token().expiresAt(), result.account(), storeName, result.clientId());
     }
 
         @GetMapping("/me")
     @Operation(summary = "Quién soy", description = "Datos del usuario del token, sin consultar contraseñas.")
     public UserResource me(@AuthenticationPrincipal Jwt jwt) {
         CurrentUser user = CurrentUser.from(jwt);
-        return new UserResource(user.id(), user.username(), user.role(), user.storeId(), user.clientId());
+        return new UserResource(user.id(), user.username(), user.role(), user.storeId(), authService.storeNameOf(user.storeId()), user.clientId());
     }
 
     @PatchMapping("/password")
