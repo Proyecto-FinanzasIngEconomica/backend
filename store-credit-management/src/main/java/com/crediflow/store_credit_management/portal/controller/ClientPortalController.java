@@ -19,8 +19,11 @@ import com.crediflow.store_credit_management.credit.service.PaymentService;
 import com.crediflow.store_credit_management.credit.service.PurchaseService;
 import com.crediflow.store_credit_management.credit.service.StatementService;
 import com.crediflow.store_credit_management.iam.infrastructure.security.CurrentUser;
+import com.crediflow.store_credit_management.portal.dto.MyProfileResource;
 import com.crediflow.store_credit_management.shared.interfaces.rest.exception.AccessForbiddenException;
 import com.crediflow.store_credit_management.shared.interfaces.rest.exception.ResourceNotFoundException;
+import com.crediflow.store_credit_management.stores.service.StoreService;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +63,7 @@ public class ClientPortalController {
     private final StatementService statementService;
     private final PaymentService paymentService;
     private final ProductService productService;
+    private final StoreService storeService;
 
     @GetMapping("/products")
     @Operation(summary = "Productos activos de mi tienda")
@@ -72,10 +76,11 @@ public class ClientPortalController {
     }
 
     @GetMapping("/profile")
-    @Operation(summary = "Mis datos")
-    public ClientResource profile(@AuthenticationPrincipal Jwt jwt) {
+    @Operation(summary = "Mis datos", description = "Datos del cliente y la tienda a la que pertenece.")
+    public MyProfileResource profile(@AuthenticationPrincipal Jwt jwt) {
         CurrentUser me = requireClient(jwt);
-        return ClientResource.from(clientService.get(me.storeId(), me.clientId()));
+        ClientResource client = ClientResource.from(clientService.get(me.storeId(), me.clientId()));
+        return MyProfileResource.from(client, storeService.get(me.storeId()));
     }
 
     @GetMapping("/credit-condition")
