@@ -141,4 +141,10 @@ public class AuthService {
                 reason);
         return new AuthenticationFailedException(message);
     }
+
+    /** Nombre de la tienda de un usuario; null si no tiene tienda (SYSTEM_ADMIN). */
+    @Transactional(readOnly = true)
+    public String storeNameOf(Long storeId) {
+        return storeId == null ? null : storeService.get(storeId).getName();
+    }
 }

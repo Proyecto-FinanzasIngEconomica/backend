@@ -39,17 +39,21 @@ public final class AuthDtos {
             Long id,
             String username,
             UserRole role,
-            @Schema(description = "Tienda del usuario; null para SYSTEM_ADMIN")
+            @Schema(description = "Id de la tienda del usuario; null para SYSTEM_ADMIN")
             Long storeId,
+            @Schema(description = "Nombre de la tienda del usuario; null para SYSTEM_ADMIN",
+                    example = "Bodega Doña Rosa")
+            String storeName,
             @Schema(description = "Cliente vinculado; solo para el rol CLIENT")
             Long clientId
     ) {
-        public static UserResource from(UserAccount account, Long clientId) {
+        public static UserResource from(UserAccount account,String storeName, Long clientId) {
             return new UserResource(
                     account.getId(),
                     account.getUsername(),
                     account.getRole(),
                     account.getStoreId(),
+                    storeName,
                     clientId);
         }
     }
@@ -62,8 +66,10 @@ public final class AuthDtos {
             Instant expiresAt,
             UserResource user
     ) {
-        public static LoginResponse from(String accessToken, Instant expiresAt, UserAccount account, Long clientId) {
-            return new LoginResponse(accessToken, "Bearer", expiresAt, UserResource.from(account, clientId));
+         public static LoginResponse from(String accessToken, Instant expiresAt, UserAccount account,
+                                         String storeName, Long clientId) {
+            return new LoginResponse(accessToken, "Bearer", expiresAt,
+                    UserResource.from(account, storeName, clientId));
         }
     }
 
